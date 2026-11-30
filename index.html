@@ -302,15 +302,15 @@
       <div class="box">
         <form id="f">
           <div class="row">
-            <label>Nom<input required placeholder="Dupont"></label>
-            <label>Prénom<input required placeholder="Marie"></label>
+            <label>Nom<input name="Nom" required placeholder="Dupont"></label>
+            <label>Prénom<input name="Prénom" required placeholder="Marie"></label>
           </div>
           <div class="row">
-            <label>E-mail<input type="email" required placeholder="vous@mail.fr"></label>
-            <label>Téléphone<input type="tel" placeholder="06 ..."></label>
+            <label>E-mail<input name="email" type="email" required placeholder="vous@mail.fr"></label>
+            <label>Téléphone<input name="Téléphone" type="tel" placeholder="06 ..."></label>
           </div>
           <label>Motif
-            <select required>
+            <select name="Motif" required>
               <option value="">Choisir…</option>
               <option>Soin de pédicurie</option>
               <option>Semelles orthopédiques</option>
@@ -320,7 +320,7 @@
               <option>Consultation enfant</option>
             </select>
           </label>
-          <label>Message (facultatif)<textarea rows="3" placeholder="Décrivez brièvement votre besoin"></textarea></label>
+          <label>Message (facultatif)<textarea name="Message" rows="3" placeholder="Décrivez brièvement votre besoin"></textarea></label>
           <button class="btn" type="submit" style="justify-content:center">Envoyer la demande</button>
           <div class="ok" id="ok">Merci ! Votre demande a bien été envoyée, nous revenons vers vous très vite.</div>
         </form>
@@ -337,10 +337,27 @@
 </footer>
 
 <script>
-  document.getElementById('f').addEventListener('submit', function(e){
+  document.getElementById('f').addEventListener('submit', async function(e){
     e.preventDefault();
-    document.getElementById('ok').style.display='block';
-    this.reset();
+    const form = this, btn = form.querySelector('button'), ok = document.getElementById('ok');
+    const data = Object.fromEntries(new FormData(form));
+    data._subject = 'Nouvelle demande de RDV — Cabinet Valdoria';
+    data._template = 'table';
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/contact@valdoria-mc.fr', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw 0;
+      ok.textContent = 'Merci ! Votre demande a bien été envoyée, nous revenons vers vous très vite.';
+      form.reset();
+    } catch (err) {
+      ok.textContent = "Oups, l'envoi a échoué. Réessayez ou écrivez-nous à contact@valdoria-mc.fr.";
+    }
+    ok.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Envoyer la demande';
   });
   document.querySelectorAll('#links a').forEach(a=>a.addEventListener('click',()=>document.getElementById('links').classList.remove('open')));
 </script>
