@@ -717,7 +717,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
           <div class="card"><h3>Sécurité</h3><p class="muted">Chaque nouvelle connexion à ton compte te sera signalée en message privé par le bot Discord.</p><button class="btn line" type="button" id="logoutall">Déconnecter tous mes appareils</button></div>
         </div>
         <div class="staff" id="staffzone" hidden>
-          <div class="sec-head" style="margin-bottom:18px"><p class="eyebrow">Réservé à l'équipe</p><h2>Espace staff<span class="demo">EXEMPLE</span></h2><p>Données fictives pour l'aperçu : elles seront reliées au serveur et au Discord à l'ouverture.</p></div>
+          <div class="sec-head" style="margin-bottom:18px"><p class="eyebrow">Réservé à l'équipe</p><h2>Espace staff<span class="demo" id="staffdemo">EXEMPLE</span></h2><p id="staffnote">Données fictives pour l'aperçu : elles seront reliées au serveur et au Discord à l'ouverture.</p></div>
           <div class="dash">
             <div class="card"><h3>Tickets ouverts</h3><div class="rows" id="stickets"></div></div>
             <div class="card"><h3>Dernières sanctions</h3><div class="rows" id="ssanc"></div></div>
@@ -741,7 +741,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
 const SERVER_IP = "";          // ex. "play.valdoria.fr" (vide = "Bientôt disponible")
 const DISCORD_URL = "https://discord.gg/ETRPyYVYAU";
 const OPEN_DATE = "2027-01-03T18:00:00+01:00";                 // ex. "2026-12-20T18:00:00+01:00" : affiche un compte à rebours
-const AUTH_API = "";                  // adresse de l'API de connexion (vide = espace membre en mode aperçu, rien n'est envoyé)
+const AUTH_API = "";                  // ex. "https://api.valdoria-mc.fr" (vide = espace membre en mode aperçu, rien n'est envoyé)
                                       // routes attendues : POST /login {pseudo,password} -> {challenge} ; POST /2fa {challenge,code} ; POST /2fa/resend {challenge} ; POST /logout
 const STAFF = {qlbaixo:"Fondateur", clemblue:"Admin", labellete:"Admin", nyxr3ap3r:"Modo+", lolomine:"Modo", yellowsteeve:"Modo", platine:"Modo"};
 const SHOP_URL = "";                  // ex. "https://valdoria.tebex.io" (vide = boutique "bientôt")
@@ -854,14 +854,21 @@ function card(p){
 drawShop();
 
 /* --- Compte : connexion + 2FA par Discord --- */
+// AUTH_API vide = aperçu (tout est simulé ici). Rempli = vraie connexion via l'API valdoria-auth.
 (function(){
   const $=id=>document.getElementById(id);
-  const st=[null,$('st1'),$('st2'),$('st3')],lbtn=$('loginbtn');
-  $('authnotice').hidden=!!AUTH_API;$('dmbox').hidden=!!AUTH_API;
-  let user=null,code='',tries=0,until=0,timer=0,challenge=null;
-  const api=(path,body)=>fetch(AUTH_API.replace(/\/$/,'')+path,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw new Error(j.error||'');return j;});
-  function show(n){st.forEach((s,i)=>{if(s)s.hidden=i!==n;});for(const li of $('stepper').children){const k=+li.dataset.s;li.className=k===n?'on':k<n?'ok':'';}}
+  const st=[null,$('st1'),$('st2'),$('st3')],lbtn=$('loginbtn'),REAL=!!AUTH_API;
+  $('authnotice').hidden=REAL;$('dmbox').hidden=REAL;
+  if(REAL){$('staffdemo').textContent='BIENTÔT';$('staffnote').textContent='Les outils de l\'équipe (tickets, sanctions, achats) arrivent ici avec l\'ouverture du serveur.';}
+  let user=null,code='',tries=0,until=0,timer=0,poll=0,challenge=null;
+  const api=(path,body,method)=>fetch(AUTH_API.replace(/\/$/,'')+path,{method:method||'POST',credentials:'include',
+      headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+    .then(async r=>{let j={};try{j=await r.json();}catch(e){}if(!r.ok){const x=new Error(j.error||'');x.status=r.status;throw x;}return j;});
+  const down='Le serveur de connexion ne répond pas. Réessaie dans un instant.';
+  function show(n){st.forEach((s,i)=>{if(s)s.hidden=i!==n;});for(const li of $('stepper').children){const k=+li.dataset.s;li.className=k===n?'on':k<n?'ok':'';}
+    if(n!==2){clearTimeout(timer);clearTimeout(poll);}}
   function err(id,m){const e=$(id);e.textContent=m||'';e.hidden=!m;}
+  function busy(form,on){for(const b of form.querySelectorAll('button'))b.disabled=on;}
   function device(){const u=navigator.userAgent;
     const b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Navigateur';
     const o=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';
@@ -869,56 +876,78 @@ drawShop();
   function tick(){clearTimeout(timer);const s=Math.max(0,Math.round((until-Date.now())/1000));
     $('ltimer').textContent=s?'Expire dans '+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s':'Code expiré : renvoie le message.';
     if(s&&!st[2].hidden)timer=setTimeout(tick,1000);}
-  function newCode(){until=Date.now()+5*60e3;tries=0;
-    if(!AUTH_API){code=String(Math.floor(100000+Math.random()*900000));$('dmcode').textContent=code.slice(0,3)+' '+code.slice(3);
+  function newCode(sec){until=Date.now()+(sec||300)*1000;tries=0;
+    if(!REAL){code=String(Math.floor(100000+Math.random()*900000));$('dmcode').textContent=code.slice(0,3)+' '+code.slice(3);
       $('dmtime').textContent="Aujourd'hui à "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
     tick();}
-  function setBtn(){lbtn.textContent=user&&user.ok?user.name:'Connexion';}
+  // mode réel : on demande toutes les 2 s si le bouton « Confirmer » a été cliqué sur Discord
+  function watch(){clearTimeout(poll);if(!REAL||st[2].hidden||!challenge)return;
+    poll=setTimeout(async()=>{try{const r=await api('/2fa/status',{challenge});
+        if(r.status==='confirmed')return enter(r.me);
+        if(r.status==='refused')return refused();
+        if(r.status==='expired'){err('cerr','Cette connexion a expiré. Recommence depuis le début.');return;}
+      }catch(e){}watch();},2000);}
+  function setBtn(){lbtn.textContent=user?user.name:'Connexion';}
   function rows(id,data){const b=$(id);b.textContent='';for(const [a,c] of data){const d=el('div');d.append(el('b',null,a),el('span',null,c));b.appendChild(d);}}
-  function draw3(){const r=STAFF[user.name.toLowerCase()];
-    $('hello').textContent='Salut '+user.name+' !';$('dgrade').textContent=r||'Copper';
+  function draw3(){
+    $('hello').textContent='Salut '+user.name+' !';$('dgrade').textContent=user.role||'Copper';
     $('dsince').textContent=new Date(user.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    $('staffzone').hidden=!r;
-    if(r){rows('stickets',[['#0142 · Achat non reçu','Steve_92 · il y a 12 min'],['#0141 · Signalement d\'un joueur','Kiwi_Craft · il y a 1 h'],['#0139 · Bug à l\'hôtel des ventes','Alex_Mc · il y a 3 h']]);
-      rows('ssanc',[['Mute 1 h · Spam','Pixel_Rex · par lolomine'],['Avertissement · Insulte','Nox_77 · par YellowSteeve'],['Ban 3 jours · Grief','Tom_Brick · par Clemblue']]);
-      rows('sshop',[['Grade Gold · 9,99 €','Steve_92 · livré'],['Soutien libre · 5,00 €','Kiwi_Craft · livré'],['Grade Iron · 4,99 €','Alex_Mc · en attente']]);}}
-  function enter(){user.ok=true;user.t=Date.now();if(user.remember)store('vd_user',JSON.stringify({name:user.name,t:user.t,ok:true,remember:true}));setBtn();draw3();show(3);}
-  function out(){if(AUTH_API)api('/logout').catch(()=>{});user=null;code='';store('vd_user','');setBtn();$('lpseudo').value='';show(1);}
+    $('staffzone').hidden=!user.role;
+    if(!user.role)return;
+    if(REAL){for(const id of ['stickets','ssanc','sshop'])rows(id,[['Bientôt','Relié au serveur à l\'ouverture']]);return;}
+    rows('stickets',[['#0142 · Achat non reçu','Steve_92 · il y a 12 min'],['#0141 · Signalement d\'un joueur','Kiwi_Craft · il y a 1 h'],['#0139 · Bug à l\'hôtel des ventes','Alex_Mc · il y a 3 h']]);
+    rows('ssanc',[['Mute 1 h · Spam','Pixel_Rex · par lolomine'],['Avertissement · Insulte','Nox_77 · par YellowSteeve'],['Ban 3 jours · Grief','Tom_Brick · par Clemblue']]);
+    rows('sshop',[['Grade Gold · 9,99 €','Steve_92 · livré'],['Soutien libre · 5,00 €','Kiwi_Craft · livré'],['Grade Iron · 4,99 €','Alex_Mc · en attente']]);}
+  let pending=null; // pseudo + « rester connecté » pendant l'étape 2
+  function enter(me){
+    clearTimeout(poll);clearTimeout(timer);code='';challenge=null;
+    user=REAL?{name:me.pseudo,role:me.role,t:me.since}:{name:pending.name,role:STAFF[pending.name.toLowerCase()]||null,t:Date.now()};
+    if(!REAL&&pending.remember)store('vd_user',JSON.stringify(user));
+    pending=null;setBtn();draw3();show(3);}
+  function refused(){code='';challenge=null;pending=null;show(1);
+    err('lerr','Connexion refusée depuis Discord. Si ce n\'était pas toi, change ton mot de passe en jeu avec /changepassword.');}
+  async function out(all){
+    if(REAL){try{await api(all?'/logout-all':'/logout',{});}catch(e){}}
+    user=null;store('vd_user','');setBtn();$('lpseudo').value='';show(1);}
 
   $('loginform').addEventListener('submit',async e=>{e.preventDefault();err('lerr');
-    const name=$('lpseudo').value.trim(),pw=$('lpass').value;
+    const name=$('lpseudo').value.trim(),pw=$('lpass').value,remember=$('lremember').checked;
     if(!/^[A-Za-z0-9_]{3,16}$/.test(name))return err('lerr','Pseudo invalide : 3 à 16 caractères (lettres, chiffres ou _).');
     if(pw.length<6)return err('lerr','Mot de passe trop court : 6 caractères minimum.');
-    if(AUTH_API){try{challenge=(await api('/login',{pseudo:name,password:pw})).challenge;}catch(x){return err('lerr',x.message||'Pseudo ou mot de passe incorrect, ou serveur injoignable.');}}
+    let sec=300;
+    if(REAL){busy(e.target,true);
+      try{const r=await api('/login',{pseudo:name,password:pw,remember});challenge=r.challenge;sec=r.expiresIn;}
+      catch(x){return err('lerr',x.message||down);}finally{busy(e.target,false);}}
     $('lpass').value='';
-    user={name,remember:$('lremember').checked,ok:false};
+    pending={name,remember};
     $('dmuser').textContent=name;$('dmdev').textContent=device();
-    $('lcode').value='';err('cerr');show(2);newCode();$('lcode').focus();
+    $('lcode').value='';err('cerr');show(2);newCode(sec);watch();$('lcode').focus();
   });
   async function verify(c){
     if(Date.now()>until)return err('cerr','Code expiré : renvoie le message.');
-    if(AUTH_API){try{await api('/2fa',{challenge,code:c});}catch(x){return err('cerr',x.message||'Code incorrect.');}}
-    else{
-      if(!code)return err('cerr','Ce message n\'est plus valable : renvoie-en un nouveau.');
-      if(c!==code){tries++;const left=5-tries;
-        if(left<=0){code='';return err('cerr','Trop d\'essais. Renvoie un nouveau message.');}
-        return err('cerr','Code incorrect : encore '+left+' essai'+(left>1?'s':'')+'.');}
-    }
-    clearTimeout(timer);code='';enter();
+    if(REAL){try{const r=await api('/2fa',{challenge,code:c});return enter(r.me);}
+      catch(x){if(x.status===403)return refused();return err('cerr',x.message||down);}}
+    if(!code)return err('cerr','Ce message n\'est plus valable : renvoie-en un nouveau.');
+    if(c!==code){tries++;const left=5-tries;
+      if(left<=0){code='';return err('cerr','Trop d\'essais. Renvoie un nouveau message.');}
+      return err('cerr','Code incorrect : encore '+left+' essai'+(left>1?'s':'')+'.');}
+    enter();
   }
-  $('codeform').addEventListener('submit',e=>{e.preventDefault();err('cerr');const c=$('lcode').value.replace(/\D/g,'');
-    if(c.length!==6)return err('cerr','Le code fait 6 chiffres.');verify(c);});
+  $('codeform').addEventListener('submit',async e=>{e.preventDefault();err('cerr');const c=$('lcode').value.replace(/\D/g,'');
+    if(c.length!==6)return err('cerr','Le code fait 6 chiffres.');busy(e.target,true);await verify(c);busy(e.target,false);});
   $('lcode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
   $('dmyes').addEventListener('click',()=>{err('cerr');verify(code);});
-  $('dmno').addEventListener('click',()=>{clearTimeout(timer);code='';user=null;show(1);
-    err('lerr','Connexion refusée depuis Discord. Si ce n\'était pas toi, change ton mot de passe en jeu avec /changepassword.');});
-  $('resend').addEventListener('click',async()=>{err('cerr');
-    if(AUTH_API){try{await api('/2fa/resend',{challenge});}catch(x){return err('cerr',x.message||'Impossible de renvoyer le message.');}}
-    newCode();toast('Nouveau message envoyé sur Discord');});
-  $('cback').addEventListener('click',()=>{clearTimeout(timer);code='';show(1);});
-  $('logout').addEventListener('click',()=>{out();toast('Tu es déconnecté');});
-  $('logoutall').addEventListener('click',()=>{out();toast('Tous tes appareils ont été déconnectés');});
-  try{const s=JSON.parse(store('vd_user')||'null');if(s&&s.ok&&s.name){user=s;setBtn();draw3();show(3);}else show(1);}catch(e){show(1);}
+  $('dmno').addEventListener('click',refused);
+  $('resend').addEventListener('click',async()=>{err('cerr');let sec=300;
+    if(REAL){try{sec=(await api('/2fa/resend',{challenge})).expiresIn;}catch(x){return err('cerr',x.message||down);}}
+    newCode(sec);toast('Nouveau message envoyé sur Discord');});
+  $('cback').addEventListener('click',()=>{code='';challenge=null;pending=null;show(1);});
+  $('logout').addEventListener('click',async()=>{await out(false);toast('Tu es déconnecté');});
+  $('logoutall').addEventListener('click',async()=>{await out(true);toast('Tous tes appareils ont été déconnectés');});
+
+  show(1);
+  if(REAL){api('/me',null,'GET').then(r=>{user={name:r.me.pseudo,role:r.me.role,t:r.me.since};setBtn();draw3();show(3);}).catch(()=>{});}
+  else{try{const s=JSON.parse(store('vd_user')||'null');if(s&&s.name){user=s;setBtn();draw3();show(3);}}catch(e){}}
 })();
 
 /* --- Onglets --- */
