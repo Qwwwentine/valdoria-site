@@ -301,6 +301,50 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
 footer a{color:var(--muted)}
 footer .mj{font-size:.78rem;letter-spacing:.04em}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold-hi);color:#241a04;font-weight:700;font-size:.92rem;padding:10px 16px;border-radius:var(--r);z-index:30;max-width:calc(100vw - 32px)}
+/* ---------- compte : connexion + 2FA Discord ---------- */
+.acct{padding:7px 14px;font-size:.88rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+@media (max-width:820px){.auth{grid-template-columns:minmax(0,1fr)}}
+.stepper{list-style:none;display:flex;gap:10px;padding:0;margin:0 0 24px;flex-wrap:wrap}
+.stepper li{font-weight:700;font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.stepper li b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);font-family:var(--f-display)}
+.stepper li.on{color:var(--ink)}.stepper li.on b{background:var(--gold-hi);border-color:var(--gold-hi);color:#241a04}
+.stepper li.ok b{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.stepper li+li::before{content:"";width:22px;height:1px;background:var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,3vw,28px);display:grid;gap:16px;align-content:start;min-width:0}
+.card h2{font-size:1.6rem}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;font-size:.93rem}
+.field input{font:inherit;font-size:1rem;padding:11px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.field small{color:var(--muted);font-size:.87rem}
+.check{display:flex;gap:9px;align-items:center;font-size:.96rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--gold)}
+.err{color:var(--heart);font-weight:600;font-size:.94rem}
+.muted{color:var(--muted);font-size:.94rem}
+.field input.code{font-family:var(--f-mono);font-size:1.7rem;letter-spacing:.45em;text-align:center;padding-left:calc(14px + .45em)}
+.dm{background:#313338;color:#dbdee1;border-radius:var(--r);padding:16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;font-size:.95rem;line-height:1.45}
+.dm .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f3d27a,#a8701a);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:#241a04}
+.dm .who{font-weight:700;color:#fff}
+.dm .bot{font-size:.64rem;font-weight:700;background:#5865f2;color:#fff;border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.dm .time{color:#949ba4;font-size:.76rem;margin-left:6px}
+.dm .emb{margin-top:6px;border-left:4px solid #e2b648;background:#2b2d31;border-radius:4px;padding:10px 12px;display:grid;gap:6px}
+.dm .emb b{color:#fff}
+.dm .k{font-family:var(--f-mono);font-size:1.2rem;color:#fff;letter-spacing:.12em}
+.dm .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dm button{font:inherit;font-size:.88rem;font-weight:600;border:0;border-radius:4px;padding:7px 14px;cursor:pointer;color:#fff}
+.dm .yes{background:#248046}.dm .no{background:#4e5058}
+.dm button:hover{filter:brightness(1.12)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.kv{display:grid;gap:8px;margin:0}
+.kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.kv div:last-child{border:0;padding:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;text-align:right}
+.ok-t{color:var(--emerald)}
+.staff{margin-top:40px}
+.rows{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rows div{background:var(--surface);padding:10px 14px;display:grid;gap:2px;font-size:.95rem}
+.rows span{color:var(--muted);font-size:.88rem}
+.demo{font-family:var(--f-body);font-size:.68rem;font-weight:800;letter-spacing:.12em;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:3px 9px;margin-left:10px;vertical-align:6px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Valdoria","alternateName":"Valdoria MC","url":"https://valdoria-mc.fr/","inLanguage":"fr","description":"Serveur Minecraft Java français : survie, métiers, économie, guildes, PvP et événements."}</script>
 </head>
@@ -318,6 +362,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
       <a href="#discord" data-tab="discord">Discord</a>
       <a href="#reglement" data-tab="reglement"><span class="l">Règlement</span><span class="s">Règles</span></a>
     </div>
+    <a class="btn gold acct" href="#compte" id="loginbtn">Connexion</a>
   </div>
 </nav>
 <div class="launch" role="note">
@@ -369,7 +414,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
       <article><span class="cmd">Pelle en or · /trust</span><h3>Terrains protégés</h3><p>Protège ta base contre le grief et invite qui tu veux à construire avec toi.</p></article>
       <article><span class="cmd">/cles</span><h3>Caisses</h3><p>Récupère tes clés et ouvre des caisses animées en 3D au spawn : outils, argent et cosmétiques.</p></article>
       <article><span class="cmd">/trade</span><h3>Échanges sécurisés</h3><p>Échange objets et argent avec un joueur dans une fenêtre partagée : les deux valident, sinon rien ne bouge.</p></article>
-      <article><span class="cmd">/securite</span><h3>Compte protégé</h3><p>Mot de passe chiffré et double authentification par code sur ton téléphone, pour que personne ne vole ton pseudo.</p></article>
+      <article><span class="cmd">/securite</span><h3>Compte protégé</h3><p>Mot de passe chiffré et double authentification par Discord : chaque nouvelle connexion se confirme en message privé.</p></article>
       <article><span class="cmd">/tutoriel</span><h3>Tutoriel</h3><p>Une île volante qui te présente le serveur en 2 minutes, avec une récompense à la clé.</p></article>
     </div>
     <div class="jobs" aria-label="Les métiers">
@@ -410,7 +455,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
     </div>
     <ol class="steps">
       <li><h3>Ajoute le serveur</h3><p>Minecraft Java 26.1, 26.2 ou 26.3 → Multijoueur → Ajouter un serveur, puis colle l'IP.</p></li>
-      <li><h3>Crée ton compte</h3><p>À la première connexion, une fenêtre te demande de choisir un mot de passe. Active ensuite la double authentification avec <code>/securite</code>.</p></li>
+      <li><h3>Crée ton compte</h3><p>À la première connexion, une fenêtre te demande de choisir un mot de passe. Lie ensuite ton Discord avec <code>/securite</code> pour activer la double authentification.</p></li>
       <li><h3>Fais le tutoriel</h3><p>Tape <code>/tutoriel</code> : une île volante te présente les commandes et te récompense à la fin.</p></li>
       <li><h3>Pars à l'aventure</h3><p>Choisis un métier avec <code>/metier</code>, puis <code>/rtp</code> pour trouver ta terre et <code>/sethome</code>.</p></li>
     </ol>
@@ -438,7 +483,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
     <div class="sec-head"><p class="eyebrow">Questions</p><h2>FAQ</h2></div>
     <details><summary>Faut-il installer un mod ou un pack ?</summary><p>Non. Le pack de textures du serveur se charge à la connexion : accepte-le et les caisses et cosmétiques s'affichent, sur Java 26.1, 26.2 et 26.3.</p></details>
     <details><summary>Je joue sans compte Microsoft, je peux venir ?</summary><p>Oui, le serveur accepte les comptes crack. Ton mot de passe protège ton pseudo : ne le partage jamais, même avec le staff.</p></details>
-    <details><summary>C'est quoi la double authentification ?</summary><p>Un code à 6 chiffres généré par une appli sur ton téléphone (Google Authenticator, Aegis…), demandé en plus du mot de passe. Tape /securite en jeu pour l'activer.</p></details>
+    <details><summary>C'est quoi la double authentification ?</summary><p>Une protection en plus du mot de passe : quand tu te connectes depuis un nouvel appareil, en jeu ou sur le site, le bot Discord de Valdoria t'envoie un message privé à confirmer. Tape /securite en jeu pour lier ton Discord.</p></details>
     <details><summary>Comment gagner de l'argent ?</summary><p>Monte ton métier, termine des quêtes, vends au /shop ou aux autres joueurs via /ah et /order. Voter pour le serveur rapporte aussi des récompenses.</p></details>
     <details><summary>Comment contacter l'équipe ?</summary><p>Le plus rapide : un ticket sur le Discord. Pour une demande plus officielle (partenariat, problème de compte, achat), écris à <b style="user-select:all">contact@valdoria-mc.fr</b>.</p></details>
     <details><summary>J'ai trouvé un bug, je fais quoi ?</summary><p>Ouvre un ticket sur le Discord ou préviens un membre du staff en jeu. Exploiter un bug au lieu de le signaler est sanctionné.</p></details>
@@ -566,7 +611,7 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
       </div>
       <div>
         <div class="sec-head" style="margin-bottom:16px"><p class="eyebrow">Sécurité</p><h2>Méfie-toi des faux</h2></div>
-        <p style="color:var(--muted)">Le staff ne te demandera jamais ton mot de passe ni ton code de double authentification. Les liens d'invitation vers d'autres serveurs sont bloqués automatiquement.</p>
+        <p style="color:var(--muted)">Le staff ne te demandera jamais ton mot de passe ni ton code de confirmation Discord. Les liens d'invitation vers d'autres serveurs sont bloqués automatiquement.</p>
       </div>
     </div>
   </section>
@@ -606,6 +651,83 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
     </div>
   </section>
 </div>
+
+<!-- ===================== COMPTE (connexion + 2FA Discord) ===================== -->
+<div class="panel" data-panel="compte" tabindex="-1" hidden>
+  <div class="page-head"><div class="wrap">
+    <p class="eyebrow">Espace membre</p>
+    <h1>Ton compte Valdoria</h1>
+    <p class="lead">Connecte-toi avec ton pseudo et le mot de passe que tu utilises en jeu. Chaque connexion se confirme sur Discord.</p>
+  </div></div>
+  <div class="notice" id="authnotice"><div class="wrap"><b>Aperçu.</b><span>L'espace membre ouvre avec le serveur le 3 janvier. Pour l'instant rien n'est envoyé ni enregistré : n'entre pas ton vrai mot de passe.</span></div></div>
+  <section style="padding-top:30px">
+    <div class="wrap">
+      <ol class="stepper" id="stepper" aria-label="Étapes de connexion"><li data-s="1"><b>1</b>Identifiants</li><li data-s="2"><b>2</b>Confirmation Discord</li><li data-s="3"><b>3</b>Mon espace</li></ol>
+
+      <div id="st1" class="auth">
+        <form class="card" id="loginform" novalidate>
+          <h2>Connexion</h2>
+          <div class="field"><label for="lpseudo">Pseudo Minecraft</label><input id="lpseudo" name="username" autocomplete="username" maxlength="16" spellcheck="false" autocapitalize="off" required></div>
+          <div class="field"><label for="lpass">Mot de passe</label><input id="lpass" name="password" type="password" autocomplete="current-password" required><small>Le même que celui choisi à ta première connexion au serveur.</small></div>
+          <label class="check"><input type="checkbox" id="lremember"> Rester connecté sur cet appareil</label>
+          <p class="err" id="lerr" role="alert" hidden></p>
+          <button class="btn gold" type="submit">Se connecter</button>
+          <p class="muted">Mot de passe oublié ? Ouvre un ticket sur le Discord. Pour le changer, tape <code class="inl">/changepassword</code> en jeu.</p>
+        </form>
+        <div class="card" style="background:var(--stone)">
+          <h3>La double authentification par Discord</h3>
+          <ol class="hows" style="grid-template-columns:minmax(0,1fr)">
+            <li><div><b>Lie ton Discord une fois</b><span>En jeu, tape /securite : le bot Valdoria t'envoie un message privé pour relier ton compte.</span></div></li>
+            <li><div><b>Connecte-toi</b><span>Sur le site, ou en jeu depuis un nouvel appareil, avec ton pseudo et ton mot de passe.</span></div></li>
+            <li><div><b>Confirme sur Discord</b><span>Le bot t'envoie un MP : clique sur Confirmer, ou recopie le code à 6 chiffres.</span></div></li>
+          </ol>
+          <p class="muted">Sans accès à ton Discord, personne ne peut se connecter à ta place, même avec ton mot de passe.</p>
+        </div>
+      </div>
+
+      <div id="st2" class="auth" hidden>
+        <form class="card" id="codeform" novalidate>
+          <h2>Confirme sur Discord</h2>
+          <p class="muted">Le bot Valdoria vient d'envoyer un message privé à ton compte Discord lié. Clique sur <b>Confirmer</b> dans le message, ou entre le code ici.</p>
+          <div class="field"><label for="lcode">Code à 6 chiffres</label><input id="lcode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><small id="ltimer"></small></div>
+          <p class="err" id="cerr" role="alert" hidden></p>
+          <button class="btn gold" type="submit">Valider</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn line" type="button" id="resend">Renvoyer le message</button><button class="btn line" type="button" id="cback">Retour</button></div>
+          <p class="muted">Rien reçu ? Vérifie que tes messages privés sont ouverts pour le serveur Discord Valdoria et que ton compte est bien lié avec <code class="inl">/securite</code>.</p>
+        </form>
+        <div id="dmbox">
+          <div class="dm" aria-label="Exemple de message du bot Discord">
+            <div class="av">V</div>
+            <div><span class="who">Valdoria</span><span class="bot">BOT</span><span class="time" id="dmtime"></span>
+              <div class="emb"><b>Nouvelle connexion au site</b><span>Compte : <b id="dmuser"></b><br>Appareil : <span id="dmdev"></span></span><span>Ton code : <span class="k" id="dmcode"></span></span><span style="font-size:.85rem;color:#b5bac1">Ce n'est pas toi ? Refuse et change ton mot de passe en jeu.</span></div>
+              <div class="acts"><button class="yes" type="button" id="dmyes">✓ Confirmer</button><button class="no" type="button" id="dmno">Ce n'est pas moi</button></div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:8px;font-size:.85rem">Aperçu du message que tu recevras sur Discord. Tu peux cliquer sur ses boutons pour tester.</p>
+        </div>
+      </div>
+
+      <div id="st3" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+          <h2 id="hello"></h2><button class="btn line" type="button" id="logout">Se déconnecter</button>
+        </div>
+        <div class="dash">
+          <div class="card"><h3>Mon compte</h3><dl class="kv"><div><dt>Grade</dt><dd id="dgrade"></dd></div><div><dt>Discord</dt><dd class="ok-t">Lié ✓</dd></div><div><dt>Double authentification</dt><dd class="ok-t">Activée ✓</dd></div><div><dt>Connecté depuis</dt><dd id="dsince"></dd></div></dl></div>
+          <div class="card"><h3>Mes achats</h3><p class="muted">Aucun achat pour l'instant. Tes grades et tes dons apparaîtront ici, avec leur reçu.</p><a class="btn line" href="#boutique">Voir la boutique</a></div>
+          <div class="card"><h3>Sécurité</h3><p class="muted">Chaque nouvelle connexion à ton compte te sera signalée en message privé par le bot Discord.</p><button class="btn line" type="button" id="logoutall">Déconnecter tous mes appareils</button></div>
+        </div>
+        <div class="staff" id="staffzone" hidden>
+          <div class="sec-head" style="margin-bottom:18px"><p class="eyebrow">Réservé à l'équipe</p><h2>Espace staff<span class="demo">EXEMPLE</span></h2><p>Données fictives pour l'aperçu : elles seront reliées au serveur et au Discord à l'ouverture.</p></div>
+          <div class="dash">
+            <div class="card"><h3>Tickets ouverts</h3><div class="rows" id="stickets"></div></div>
+            <div class="card"><h3>Dernières sanctions</h3><div class="rows" id="ssanc"></div></div>
+            <div class="card"><h3>Derniers achats</h3><div class="rows" id="sshop"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer><div class="wrap">
@@ -619,6 +741,9 @@ footer .mj{font-size:.78rem;letter-spacing:.04em}
 const SERVER_IP = "";          // ex. "play.valdoria.fr" (vide = "Bientôt disponible")
 const DISCORD_URL = "https://discord.gg/ETRPyYVYAU";
 const OPEN_DATE = "2027-01-03T18:00:00+01:00";                 // ex. "2026-12-20T18:00:00+01:00" : affiche un compte à rebours
+const AUTH_API = "";                  // adresse de l'API de connexion (vide = espace membre en mode aperçu, rien n'est envoyé)
+                                      // routes attendues : POST /login {pseudo,password} -> {challenge} ; POST /2fa {challenge,code} ; POST /2fa/resend {challenge} ; POST /logout
+const STAFF = {qlbaixo:"Fondateur", clemblue:"Admin", labellete:"Admin", nyxr3ap3r:"Modo+", lolomine:"Modo", yellowsteeve:"Modo", platine:"Modo"};
 const SHOP_URL = "";                  // ex. "https://valdoria.tebex.io" (vide = boutique "bientôt")
 // tebex : numéro du package Tebex de l'article (le bouton ouvrira SHOP_URL/package/numéro)
 const SHOP = [
@@ -728,9 +853,77 @@ function card(p){
 }
 drawShop();
 
+/* --- Compte : connexion + 2FA par Discord --- */
+(function(){
+  const $=id=>document.getElementById(id);
+  const st=[null,$('st1'),$('st2'),$('st3')],lbtn=$('loginbtn');
+  $('authnotice').hidden=!!AUTH_API;$('dmbox').hidden=!!AUTH_API;
+  let user=null,code='',tries=0,until=0,timer=0,challenge=null;
+  const api=(path,body)=>fetch(AUTH_API.replace(/\/$/,'')+path,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw new Error(j.error||'');return j;});
+  function show(n){st.forEach((s,i)=>{if(s)s.hidden=i!==n;});for(const li of $('stepper').children){const k=+li.dataset.s;li.className=k===n?'on':k<n?'ok':'';}}
+  function err(id,m){const e=$(id);e.textContent=m||'';e.hidden=!m;}
+  function device(){const u=navigator.userAgent;
+    const b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Navigateur';
+    const o=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';
+    return b+(o?' · '+o:'');}
+  function tick(){clearTimeout(timer);const s=Math.max(0,Math.round((until-Date.now())/1000));
+    $('ltimer').textContent=s?'Expire dans '+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s':'Code expiré : renvoie le message.';
+    if(s&&!st[2].hidden)timer=setTimeout(tick,1000);}
+  function newCode(){until=Date.now()+5*60e3;tries=0;
+    if(!AUTH_API){code=String(Math.floor(100000+Math.random()*900000));$('dmcode').textContent=code.slice(0,3)+' '+code.slice(3);
+      $('dmtime').textContent="Aujourd'hui à "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+    tick();}
+  function setBtn(){lbtn.textContent=user&&user.ok?user.name:'Connexion';}
+  function rows(id,data){const b=$(id);b.textContent='';for(const [a,c] of data){const d=el('div');d.append(el('b',null,a),el('span',null,c));b.appendChild(d);}}
+  function draw3(){const r=STAFF[user.name.toLowerCase()];
+    $('hello').textContent='Salut '+user.name+' !';$('dgrade').textContent=r||'Copper';
+    $('dsince').textContent=new Date(user.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    $('staffzone').hidden=!r;
+    if(r){rows('stickets',[['#0142 · Achat non reçu','Steve_92 · il y a 12 min'],['#0141 · Signalement d\'un joueur','Kiwi_Craft · il y a 1 h'],['#0139 · Bug à l\'hôtel des ventes','Alex_Mc · il y a 3 h']]);
+      rows('ssanc',[['Mute 1 h · Spam','Pixel_Rex · par lolomine'],['Avertissement · Insulte','Nox_77 · par YellowSteeve'],['Ban 3 jours · Grief','Tom_Brick · par Clemblue']]);
+      rows('sshop',[['Grade Gold · 9,99 €','Steve_92 · livré'],['Soutien libre · 5,00 €','Kiwi_Craft · livré'],['Grade Iron · 4,99 €','Alex_Mc · en attente']]);}}
+  function enter(){user.ok=true;user.t=Date.now();if(user.remember)store('vd_user',JSON.stringify({name:user.name,t:user.t,ok:true,remember:true}));setBtn();draw3();show(3);}
+  function out(){if(AUTH_API)api('/logout').catch(()=>{});user=null;code='';store('vd_user','');setBtn();$('lpseudo').value='';show(1);}
+
+  $('loginform').addEventListener('submit',async e=>{e.preventDefault();err('lerr');
+    const name=$('lpseudo').value.trim(),pw=$('lpass').value;
+    if(!/^[A-Za-z0-9_]{3,16}$/.test(name))return err('lerr','Pseudo invalide : 3 à 16 caractères (lettres, chiffres ou _).');
+    if(pw.length<6)return err('lerr','Mot de passe trop court : 6 caractères minimum.');
+    if(AUTH_API){try{challenge=(await api('/login',{pseudo:name,password:pw})).challenge;}catch(x){return err('lerr',x.message||'Pseudo ou mot de passe incorrect, ou serveur injoignable.');}}
+    $('lpass').value='';
+    user={name,remember:$('lremember').checked,ok:false};
+    $('dmuser').textContent=name;$('dmdev').textContent=device();
+    $('lcode').value='';err('cerr');show(2);newCode();$('lcode').focus();
+  });
+  async function verify(c){
+    if(Date.now()>until)return err('cerr','Code expiré : renvoie le message.');
+    if(AUTH_API){try{await api('/2fa',{challenge,code:c});}catch(x){return err('cerr',x.message||'Code incorrect.');}}
+    else{
+      if(!code)return err('cerr','Ce message n\'est plus valable : renvoie-en un nouveau.');
+      if(c!==code){tries++;const left=5-tries;
+        if(left<=0){code='';return err('cerr','Trop d\'essais. Renvoie un nouveau message.');}
+        return err('cerr','Code incorrect : encore '+left+' essai'+(left>1?'s':'')+'.');}
+    }
+    clearTimeout(timer);code='';enter();
+  }
+  $('codeform').addEventListener('submit',e=>{e.preventDefault();err('cerr');const c=$('lcode').value.replace(/\D/g,'');
+    if(c.length!==6)return err('cerr','Le code fait 6 chiffres.');verify(c);});
+  $('lcode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
+  $('dmyes').addEventListener('click',()=>{err('cerr');verify(code);});
+  $('dmno').addEventListener('click',()=>{clearTimeout(timer);code='';user=null;show(1);
+    err('lerr','Connexion refusée depuis Discord. Si ce n\'était pas toi, change ton mot de passe en jeu avec /changepassword.');});
+  $('resend').addEventListener('click',async()=>{err('cerr');
+    if(AUTH_API){try{await api('/2fa/resend',{challenge});}catch(x){return err('cerr',x.message||'Impossible de renvoyer le message.');}}
+    newCode();toast('Nouveau message envoyé sur Discord');});
+  $('cback').addEventListener('click',()=>{clearTimeout(timer);code='';show(1);});
+  $('logout').addEventListener('click',()=>{out();toast('Tu es déconnecté');});
+  $('logoutall').addEventListener('click',()=>{out();toast('Tous tes appareils ont été déconnectés');});
+  try{const s=JSON.parse(store('vd_user')||'null');if(s&&s.ok&&s.name){user=s;setBtn();draw3();show(3);}else show(1);}catch(e){show(1);}
+})();
+
 /* --- Onglets --- */
-const TABS=['accueil','guide','boutique','voter','discord','reglement'];
-const NAMES={accueil:'Accueil',guide:'Guide',boutique:'Boutique',voter:'Voter',discord:'Discord',reglement:'Règlement'};
+const TABS=['accueil','guide','boutique','voter','discord','reglement','compte'];
+const NAMES={accueil:'Accueil',guide:'Guide',boutique:'Boutique',voter:'Voter',discord:'Discord',reglement:'Règlement',compte:'Mon compte'};
 function route(){
   const h=decodeURIComponent(location.hash.slice(1))||'accueil';
   const tab=TABS.includes(h)?h:'accueil';
@@ -753,9 +946,7 @@ const CMDS=[
  ['Bases','/kit','Ton kit gratuit (Copper : toutes les 30 min)'],
  ['Bases','/grade','Voir les grades et leurs avantages'],
  ['Bases','/discord','Le lien du Discord'],
- ['Compte','/securite','Activer la double authentification (code sur téléphone)'],
- ['Compte','/2fa add','Générer le QR code à scanner avec ton appli'],
- ['Compte','/2fa confirm <code>','Confirmer l\'activation avec le code à 6 chiffres'],
+ ['Compte','/securite','Lier ton Discord pour activer la double authentification'],
  ['Compte','/changepassword <ancien> <nouveau>','Changer ton mot de passe'],
  ['Métiers','/metier','Choisir ou voir ton métier : Bûcheron, Mineur, Chasseur'],
  ['Métiers','/quetes','Tes quêtes et leurs récompenses'],
